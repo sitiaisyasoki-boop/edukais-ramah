@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="author" content="Ramah edu">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Forum Interaktif Ekosistem & Aksi</title>
+    <link rel="icon" href="logo.png" type="image/x-icon">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        /* ========== APP.CSS (digabung langsung agar pasti tampil) ========== */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #1b6b4c;
+            --primary-light: #3ba077;
+            --primary-soft: #e2f3ec;
+            --border-color: #9bc0ae;
+            --card-bg: #ffffff;
+            --text-dark: #1e2f28;
+            --text-muted: #4a5e54;
+            --accent: #2a9d8f;
+            --shadow-md: 0 12px 28px rgba(27, 107, 76, 0.08);
+        }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Segoe UI', Inter, system-ui, sans-serif;
+            background: linear-gradient(135deg, #f6fbf9 0%, #eef5f0 100%);
+            color: var(--text-dark);
+        }
+        .top-nav {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid rgba(27, 107, 76, 0.2);
+        }
+        .nav-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 24px;
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+        .logo-area { display: flex; align-items: center; gap: 12px; }
+        .logo-area i { font-size: 1.8rem; color: var(--primary); }
+        .logo-area span { font-weight: 800; font-size: 1.4rem; background: linear-gradient(130deg, #1b6b4c, #2a9d8f); background-clip: text; -webkit-background-clip: text; color: transparent; }
+        .hamburger { display: none; font-size: 1.8rem; background: none; border: none; color: var(--primary); cursor: pointer; }
+        .nav-links { display: flex; flex-wrap: wrap; gap: 12px; }
+        .nav-btn {
+            background: transparent;
+            border: 1.5px solid var(--border-color);
+            border-radius: 48px;
+            padding: 8px 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--primary);
+            cursor: pointer;
+            transition: all 0.25s;
+        }
+        .nav-btn:hover { background: var(--primary); color: rgb(235, 238, 54); border-color: var(--primary); transform: translateY(-2px); }
+        .breadcrumb { padding: 12px 24px 0 24px; max-width: 1100px; margin: 0 auto; font-size: 0.85rem; color: var(--text-muted); transition: all 0.2s; }
+        .container-page { max-width: 1100px; margin: 20px auto; padding: 0 20px; display: none; animation: fadeIn 0.3s; }
+        .card, .modul-card, .forum-card, .profil-card, .simulasi-card {
+            background: rgb(239, 241, 241);
+            border-radius: 28px;
+            padding: 32px 40px;
+            margin-bottom: 32px;
+            box-shadow: var(--shadow-md);
+            border: 1px solid rgba(155, 192, 174, 0.35);
+        }
+        h2 { color: var(--primary); border-left: 5px solid var(--accent); padding-left: 20px; margin-bottom: 24px; font-size: 1.8rem; }
+        .back-home-btn {
+            background: white;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            padding: 10px 28px;
+            border-radius: 40px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+        .accordion-btn {
+            width: 100%;
+            background: var(--primary-soft);
+            border: none;
+            border-radius: 60px;
+            padding: 14px 20px;
+            text-align: left;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--primary);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: 0.2s;
+            margin-bottom: 12px;
+        }
+        .accordion-btn:hover { background: #d0e6dc; }
+        .accordion-content { display: none; padding: 16px 20px; background: #fefefe; border-radius: 24px; margin-bottom: 24px; border: 1px solid #e2efe8; }
+        .accordion-content.show { display: block; }
+        .materi-card { background: #fdfffe; border-radius: 24px; padding: 24px; margin: 0; border: 1px solid #d0e2d9; }
+        .test-btn { background: var(--primary); color: white; border: none; padding: 10px 24px; border-radius: 40px; font-weight: bold; cursor: pointer; margin: 8px 8px 0 0; transition: 0.2s; }
+        .test-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+        .soal-container { background: #eef3ef; padding: 24px; border-radius: 28px; margin: 32px 0; }
+        .soal-item { background: white; border-radius: 20px; padding: 20px; margin-bottom: 20px; }
+        .option-group { display: flex; flex-wrap: wrap; gap: 20px; margin-top: 8px; }
+        .skor-display { background: white; padding: 12px; border-radius: 60px; margin-top: 16px; text-align: center; font-weight: bold; }
+        .post-form { background: #adc1db; border-radius: 28px; padding: 24px; margin-bottom: 32px; border: 1px solid #d0e2d9; }
+        textarea, input[type="text"], input[type="file"] { width: 100%; padding: 12px; border-radius: 20px; border: 1px solid #cbdcd3; margin-bottom: 16px; }
+        .file-info { font-size: 0.75rem; color: #6c757d; margin-top: -8px; margin-bottom: 12px; }
+        .image-preview { max-width: 180px; border-radius: 16px; margin: 8px 0; display: none; border: 1px solid #ddd; }
+        .forum-post { background: white; border-radius: 28px; padding: 24px; margin-bottom: 28px; border: 1px solid #e2efe8; }
+        .post-image { max-width: 100%; max-height: 300px; border-radius: 20px; margin: 12px 0; object-fit: cover; }
+        .post-actions { display: flex; gap: 20px; margin: 16px 0 0; border-top: 1px solid #e2efe8; padding-top: 16px; }
+        .like-btn, .delete-post-btn { background: none; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; color: var(--text-muted); font-size: 1rem; }
+        .like-btn.liked { color: #e76f51; font-weight: bold; }
+        .delete-post-btn { color: #b91c1c; }
+        .delete-post-btn:hover { opacity: 0.7; }
+        .author-name { font-weight: 600; color: var(--primary); margin-bottom: 6px; font-size: 0.9rem; display: flex; align-items: center; gap: 6px; }
+        .footer { background: #1c332b; color: #cddfd7; text-align: center; padding: 32px 20px; margin-top: 60px; border-radius: 32px 32px 0 0; }
+        .profile-form-container { background: #f9fefb; border-radius: 28px; padding: 28px 32px; margin-top: 16px; border: 1px solid #d0e2d9; }
+        .profile-form-container p { font-size: 1.1rem; font-weight: 600; color: var(--primary); margin-bottom: 20px; border-left: 3px solid var(--accent); padding-left: 12px; }
+        .profile-form-container input { width: 100%; padding: 14px 18px; margin-bottom: 18px; border-radius: 24px; border: 1px solid #cbdcd3; font-size: 1rem; }
+        .profile-form-container input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(27, 107, 76, 0.1); }
+        .profile-form-container button { width: 100%; background: var(--primary); color: white; border: none; padding: 12px; border-radius: 40px; font-weight: bold; font-size: 1rem; cursor: pointer; margin-top: 8px; }
+        .profile-display { background: #f0f7f3; border-radius: 28px; padding: 28px; text-align: center; }
+        .profile-display i { font-size: 3rem; color: var(--primary); margin-bottom: 12px; }
+        .profile-display h3 { font-size: 1.6rem; margin-bottom: 8px; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px);} to { opacity: 1; transform: translateY(0);} }
+        @media (max-width: 760px) {
+            .hamburger { display: block; }
+            .nav-links { display: none; flex-direction: column; width: 100%; background: white; border-radius: 28px; padding: 20px; margin-top: 12px; }
+            .nav-links.show { display: flex; }
+            .card, .modul-card { padding: 24px 20px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="top-nav">
+    <div class="nav-container">
+        <div class="logo-area"><i class="fas fa-leaf"></i><span>Ramah Edu</span></div>
+        <button class="hamburger" id="hamburgerBtn"><i class="fas fa-bars"></i></button>
+        <div class="nav-links" id="navLinks">
+            <button class="nav-btn" data-section="beranda">🏠 Beranda</button>
+            <button class="nav-btn" data-section="modul">📘 Modul</button>
+            <button class="nav-btn" data-section="simulasi">🔬 Simulasi</button>
+            <button class="nav-btn" data-section="forum">💬 Forum</button>
+            <button class="nav-btn" data-section="profil">👤 Profil</button>
+        </div>
+    </div>
+</div>
+
+<!-- BERANDA -->
+<div id="berandaContainer" class="container-page">
+    <div class="breadcrumb" id="breadcrumbBeranda"><i class="fas fa-home"></i> Ramah Edu / Beranda</div>
+   <!--menambahkan foto untuk latar belakang-->
+   <div class="card" style="background-image: url('bg.jpeg'); background-size: cover; background-position: center; background-repeat: no-repeat; position: relative; color: white;">
+        <div style="background-color: rgba(0,0,0,0.55); border-radius: inherit; padding: 20px;">
+            <h1 style="font-size:2rem; text-align:center;">🌱 Ayo Jelajahi Ekosistem</h1>
+            <p style="text-align:center;">Media pembelajaran interaktif tentang ekosistem dan konservasi untuk SMA.</p>
+            <div style="display:flex; gap:16px; justify-content:center; margin-top:20px;">
+                <button id="btnMulaiBelajar" class="test-btn">🚀 Mulai Belajar</button>
+                <button id="btnCobaSimulasi" class="test-btn">🌊 Coba Simulasi</button>
+            </div>
+        </div>
+    </div>
+    <div class="card">
+        <h2>🌍 Apa itu Ekosistem?</h2>
+        <p>Ekosistem adalah kesatuan fungsional antara makhluk hidup (biotik) dan lingkungan tak hidup (abiotik).</p>
+        <button id="modulDetailBtn" class="back-home-btn">📘 Buka Modul</button>
+    </div>
+    <footer class="footer"><p><i class="fas fa-tree"></i> Ramah Edu — Bergerak untuk Bumi</p></footer>
+</div>
+
+<!-- MODUL -->
+<div id="modulContainer" class="container-page" style="display:none;">
+    <div class="breadcrumb"><i class="fas fa-book"></i> Ramah Edu / Modul & Post-Test</div>
+    <button id="backToBerandaFromModul" class="back-home-btn"><i class="fas fa-arrow-left"></i> Kembali</button>
+    <div class="modul-card">
+        <h2>📘 Modul Ekosistem & Konservasi</h2>
+        <p>Klik tombol di bawah untuk membuka setiap materi pembelajaran. Materi ini menjadi acuan untuk mengerjakan Post-Test.</p>
+        
+        <button class="accordion-btn" data-target="materi1">🌿 Komponen Ekosistem (Biotik & Abiotik) <i class="fas fa-chevron-down"></i></button>
+        <div id="materi1" class="accordion-content"><div class="materi-card"><h3><i class="fas fa-seedling"></i> Komponen Ekosistem</h3><p><strong>Biotik</strong> (makhluk hidup): produsen, konsumen, dekomposer.<br><strong>Abiotik</strong> (tak hidup): air, tanah, udara, cahaya matahari, suhu.</p>Artikel pendukung <a href="https://ejurnal.kampusakademik.my.id/index.php/jipm/article/view/1279/1046" target="_blank">klik di sini</a></div></div>
+        <button class="accordion-btn" data-target="materi2">🔄 Siklus Karbon & Fotosintesis <i class="fas fa-chevron-down"></i></button>
+        <div id="materi2" class="accordion-content"><div class="materi-card"><h3><i class="fas fa-recycle"></i> Siklus Karbon</h3><p>Fotosintesis <mark>CO₂</mark>, respirasi melepas CO₂, dekomposisi dan pembakaran bahan bakar fosil.</p></div></div>
+        <button class="accordion-btn" data-target="materi3">🧬 Siklus Nitrogen & Fiksasi oleh Bakteri <i class="fas fa-chevron-down"></i></button>
+        <div id="materi3" class="accordion-content"><div class="materi-card"><h3><i class="fas fa-wind"></i> Siklus Nitrogen</h3><p>Bakteri <mark>Rhizobium</mark> pada akar Leguminoceae melakukan fiksasi nitrogen.</p></div></div>
+        <button class="accordion-btn" data-target="materi4">🏭 Polusi Udara & Pemanasan Global <i class="fas fa-chevron-down"></i></button>
+        <div id="materi4" class="accordion-content"><div class="materi-card"><h3><i class="fas fa-industry"></i> Polusi Lingkungan</h3><p>Polusi udara meningkatkan CO₂ dan gas rumah kaca → pemanasan global.</p></div></div>
+        <button class="accordion-btn" data-target="materi5">🎥 Video Pembelajaran <i class="fas fa-chevron-down"></i></button>
+        <div id="materi5" class="accordion-content"><div class="materi-card"><div style="display:flex; gap:20px; flex-wrap:wrap;"><div><i class="fas fa-seedling"></i> <a href="https://youtu.be/-r1UGuatGSo?si=fnC8HgvnHAWeomAz" target="_blank">Biotik & Abiotik</a></div><div><i class="fas fa-dove"></i> <a href="https://youtu.be/ZOjzZNWCJaU?si=tSrZCCETeLub4mwV" target="_blank">Jenis Ekosistem</a></div></div></div></div>
+
+        <div class="soal-container">
+            <h3>🏆 POST-TEST (Evaluasi Akhir)</h3>
+            <p>Jawab 5 soal berikut (A-D). Semua harus dijawab sebelum kumpulkan.</p>
+            <div id="postTestForm"></div>
+            <button id="submitPostTest" class="test-btn"><i class="fas fa-award"></i> Kumpulkan Post-Test</button>
+            <button id="resetPostTest" class="test-btn" style="background:#801d25;">Reset Post-Test</button>
+            <div id="postTestScoreDisplay" class="skor-display"></div>
+            <div id="postTestFeedback" style="margin-top:20px; display:none;"></div>
+        </div>
+    </div>
+</div>
+
+<!-- SIMULASI -->
+<div id="simulasiContainer" class="container-page" style="display:none;">
+    <div class="breadcrumb"><i class="fas fa-chart-line"></i> Ramah Edu / Simulasi Dampak Polusi</div>
+    <button id="backToBerandaFromSimulasi" class="back-home-btn">Kembali</button>
+    <div class="simulasi-card">
+        <h2>🌫️ Dampak Polusi terhadap Kesehatan Ekosistem</h2>
+        <div class="slider-group"><label>🏭 Tingkat Polusi (%): <span id="pollutionVal">20</span></label><input type="range" id="pollutionSlider" min="0" max="100" value="20"></div>
+        <div id="pollutionEffect" style="background:#eef3ef; padding:16px; border-radius:24px; margin: 20px 0;"></div>
+        <canvas id="pollutionChart" width="500" height="250" style="max-width:100%; height:auto;"></canvas>
+        <p class="file-info" style="margin-top:12px;"><i class="fas fa-chart-simple"></i> Garis: dampak polusi terhadap kesehatan ekosistem. Titik merah: tingkat polusi saat ini.</p>
+    </div>
+</div>
+
+<!-- FORUM -->
+<div id="forumContainer" class="container-page" style="display:none;">
+    <div class="breadcrumb"><i class="fas fa-comments"></i> Ramah Edu / Forum Aksi</div>
+    <button id="backToBerandaFromForum" class="back-home-btn">Kembali</button>
+    <div class="forum-card">
+        <h2>🌏 Forum Aksi Lingkungan</h2>
+        <div class="post-form">
+            <textarea id="postCaption" rows="2" placeholder="Ceritakan aksimu untuk lingkungan..."></textarea>
+            <input type="file" id="postImage" accept="image/jpeg,image/png,image/jpg">
+            <div class="file-info">Maksimal 1 MB (JPG/PNG).</div>
+            <div><img id="imagePreview" class="image-preview"></div>
+            <button id="submitPostBtn" class="test-btn"><i class="fas fa-share-alt"></i> Bagikan Aksi</button>
+        </div>
+        <div id="postsList"></div>
+    </div>
+</div>
+
+<!-- PROFIL -->
+<div id="profilContainer" class="container-page" style="display:none;">
+    <div class="breadcrumb"><i class="fas fa-user"></i> Ramah Edu / Profil</div>
+    <button id="backToBerandaFromProfil" class="back-home-btn">Kembali</button>
+    <div class="profil-card">
+        <h2>Profil Siswa</h2>
+        <div id="profileContent"></div>
+    </div>
+</div>
+
+<script>
+    // ======================== NAVIGASI ========================
+    const containers = {
+        beranda: document.getElementById('berandaContainer'),
+        modul: document.getElementById('modulContainer'),
+        simulasi: document.getElementById('simulasiContainer'),
+        forum: document.getElementById('forumContainer'),
+        profil: document.getElementById('profilContainer')
+    };
+    function showSection(section) {
+        Object.keys(containers).forEach(key => {
+            if (containers[key]) containers[key].style.display = 'none';
+        });
+        if (containers[section]) containers[section].style.display = 'block';
+        document.title = `Ramah Edu - ${section.charAt(0).toUpperCase() + section.slice(1)}`;
+    }
+    // Event listener untuk nav buttons
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const section = btn.getAttribute('data-section');
+            showSection(section);
+            // Tutup hamburger menu di mobile
+            document.getElementById('navLinks').classList.remove('show');
+        });
+    });
+    // Tombol kembali di setiap halaman
+    document.getElementById('backToBerandaFromModul')?.addEventListener('click', () => showSection('beranda'));
+    document.getElementById('backToBerandaFromSimulasi')?.addEventListener('click', () => showSection('beranda'));
+    document.getElementById('backToBerandaFromForum')?.addEventListener('click', () => showSection('beranda'));
+    document.getElementById('backToBerandaFromProfil')?.addEventListener('click', () => showSection('beranda'));
+    // Tombol di beranda
+    document.getElementById('btnMulaiBelajar')?.addEventListener('click', () => showSection('modul'));
+    document.getElementById('btnCobaSimulasi')?.addEventListener('click', () => showSection('simulasi'));
+    document.getElementById('modulDetailBtn')?.addEventListener('click', () => showSection('modul'));
+    
+    // Hamburger menu (responsive)
+    const hamburger = document.getElementById('hamburgerBtn');
+    const navLinks = document.getElementById('navLinks');
+    hamburger?.addEventListener('click', () => {
+        navLinks.classList.toggle('show');
+    });
+
+    // ======================== ACCORDION ========================
+    document.querySelectorAll('.accordion-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const targetId = btn.getAttribute('data-target');
+            const content = document.getElementById(targetId);
+            if (content) {
+                content.classList.toggle('show');
+                const icon = btn.querySelector('i');
+                if (icon) icon.classList.toggle('fa-chevron-down');
+                if (icon) icon.classList.toggle('fa-chevron-up');
+            }
+        });
+    });
+
+    // ======================== POST-TEST ========================
+    const soalList = [
+        { text: "1. Manakah yang termasuk komponen biotik dalam ekosistem?", options: ["A. Air", "B. Tanah", "C. Pohon jati", "D. Sinar matahari"], jawaban: "C" },
+        { text: "2. Proses fotosintesis menggunakan gas...", options: ["A. Oksigen", "B. Karbon dioksida", "C. Nitrogen", "D. Hidrogen"], jawaban: "B" },
+        { text: "3. Bakteri Rhizobium berperan dalam...", options: ["A. Fiksasi nitrogen", "B. Dekomposisi", "C. Fotosintesis", "D. Respirasi"], jawaban: "A" },
+        { text: "4. Gas rumah kaca yang paling berpengaruh terhadap pemanasan global adalah...", options: ["A. Ozon", "B. Karbon monoksida", "C. Karbon dioksida", "D. Nitrogen"], jawaban: "C" },
+        { text: "5. Contoh ekosistem buatan adalah...", options: ["A. Hutan hujan", "B. Sawah", "C. Gurun", "D. Terumbu karang"], jawaban: "B" }
+    ];
+    function renderPostTest() {
+        const container = document.getElementById('postTestForm');
+        if (!container) return;
+        let html = '';
+        soalList.forEach((soal, idx) => {
+            html += `<div class="soal-item"><p><strong>${soal.text}</strong></p><div class="option-group">`;
+            soal.options.forEach(opt => {
+                const optLetter = opt.charAt(0);
+                html += `<label><input type="radio" name="q${idx}" value="${optLetter}"> ${opt}</label>`;
+            });
+            html += `</div></div>`;
+        });
+        container.innerHTML = html;
+    }
+    function hitungSkor() {
+        let skor = 0;
+        for (let i = 0; i < soalList.length; i++) {
+            const selected = document.querySelector(`input[name="q${i}"]:checked`);
+            if (selected && selected.value === soalList[i].jawaban) skor++;
+        }
+        return skor;
+    }
+    function updateScoreDisplay() {
+        const skor = hitungSkor();
+        const display = document.getElementById('postTestScoreDisplay');
+        if (display) display.innerHTML = `Skor Anda: ${skor} / ${soalList.length}`;
+        const feedbackDiv = document.getElementById('postTestFeedback');
+        if (feedbackDiv) {
+            if (skor === soalList.length) {
+                feedbackDiv.innerHTML = '<p style="color:green;">🎉 Selamat! Anda lulus dengan sempurna!</p>';
+                feedbackDiv.style.display = 'block';
+            } else {
+                feedbackDiv.innerHTML = `<p style="color:#b95f1a;">📘 Skor ${skor}. Pelajari modul lagi untuk meningkatkan pemahaman.</p>`;
+                feedbackDiv.style.display = 'block';
+            }
+        }
+    }
+    document.getElementById('submitPostTest')?.addEventListener('click', updateScoreDisplay);
+    document.getElementById('resetPostTest')?.addEventListener('click', () => {
+        document.querySelectorAll('input[type="radio"]').forEach(radio => radio.checked = false);
+        document.getElementById('postTestScoreDisplay').innerHTML = '';
+        document.getElementById('postTestFeedback').style.display = 'none';
+    });
+    // === PASTIKAN renderPostTest() DIPANGGIL ===
+    renderPostTest();
+
+    // ======================== SIMULASI CHART ========================
+    let pollutionChart;
+    function initChart() {
+        const ctx = document.getElementById('pollutionChart').getContext('2d');
+        pollutionChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: [0, 20, 40, 60, 80, 100],
+                datasets: [{
+                    label: 'Kesehatan Ekosistem (%)',
+                    data: [95, 80, 60, 35, 15, 5],
+                    borderColor: '#1b6b4c',
+                    backgroundColor: 'rgba(27,107,76,0.1)',
+                    fill: true,
+                    tension: 0.3
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: { y: { min: 0, max: 100, title: { display: true, text: 'Kesehatan Ekosistem (%)' } } }
+            }
+        });
+    }
+    function updateSimulation(pollution) {
+        const effectDiv = document.getElementById('pollutionEffect');
+        let health = Math.max(0, 95 - (pollution * 0.9));
+        health = Math.min(100, health);
+        if (pollution <= 20) effectDiv.innerHTML = `<i class="fas fa-leaf"></i> Ekosistem Sehat: Kesehatan ${Math.round(health)}% <br> Polusi rendah, biodiversitas terjaga.`;
+        else if (pollution <= 50) effectDiv.innerHTML = `<i class="fas fa-exclamation-triangle"></i> Ekosistem Tertekan: Kesehatan ${Math.round(health)}% <br> Polusi sedang, mulai mengganggu rantai makanan.`;
+        else effectDiv.innerHTML = `<i class="fas fa-skull-crosswalk"></i> Ekosistem Kritis: Kesehatan ${Math.round(health)}% <br> Polusi tinggi, diperlukan aksi restorasi.`;
+        if (pollutionChart) {
+            pollutionChart.data.datasets[0].pointRadius = pollutionChart.data.labels.map((v, i) => v == pollution ? 6 : 3);
+            pollutionChart.update();
+        }
+    }
+    const slider = document.getElementById('pollutionSlider');
+    const valSpan = document.getElementById('pollutionVal');
+    if (slider) {
+        slider.addEventListener('input', (e) => {
+            const val = parseInt(e.target.value);
+            valSpan.innerText = val;
+            updateSimulation(val);
+        });
+        updateSimulation(20);
+    }
+    if (document.getElementById('pollutionChart')) initChart();
+
+    // ======================== FORUM DENGAN LOCALSTORAGE (TANPA BACKEND) ========================
+    let posts = JSON.parse(localStorage.getItem('forumPosts')) || [];
+
+    function renderPosts() {
+        const container = document.getElementById('postsList');
+        if (!container) return;
+        if (posts.length === 0) {
+            container.innerHTML = '<p>Belum ada aksi. Jadilah yang pertama berbagi!</p>';
+            return;
+        }
+        container.innerHTML = '';
+        posts.forEach((post, index) => {
+            const postDiv = document.createElement('div');
+            postDiv.className = 'forum-post';
+            postDiv.innerHTML = `
+                <div class="author-name"><i class="fas fa-user-circle"></i> ${post.author || 'Siswa Hebat'}</div>
+                <p>${post.caption}</p>
+                ${post.imageData ? `<img src="${post.imageData}" class="post-image" alt="aksi lingkungan">` : ''}
+                <div class="post-actions">
+                    <button class="like-btn" data-index="${index}"><i class="fas fa-heart"></i> Suka (${post.likes || 0})</button>
+                    <button class="delete-post-btn" data-index="${index}"><i class="fas fa-trash-alt"></i> Hapus</button>
+                </div>
+            `;
+            container.appendChild(postDiv);
+        });
+
+        // Event Like
+        document.querySelectorAll('.like-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const idx = btn.getAttribute('data-index');
+                posts[idx].likes = (posts[idx].likes || 0) + 1;
+                localStorage.setItem('forumPosts', JSON.stringify(posts));
+                renderPosts();
+            });
+        });
+
+        // Event Hapus
+        document.querySelectorAll('.delete-post-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const idx = btn.getAttribute('data-index');
+                if (confirm('Hapus postingan ini?')) {
+                    posts.splice(idx, 1);
+                    localStorage.setItem('forumPosts', JSON.stringify(posts));
+                    renderPosts();
+                }
+            });
+        });
+    }
+
+    // Submit postingan baru
+    document.getElementById('submitPostBtn')?.addEventListener('click', () => {
+        const caption = document.getElementById('postCaption').value.trim();
+        const fileInput = document.getElementById('postImage');
+        if (!caption) { alert('Tulis aksi Anda terlebih dahulu!'); return; }
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const imageData = e.target.result;
+            posts.unshift({ 
+                caption, 
+                imageData, 
+                likes: 0, 
+                author: 'Siswa', 
+                timestamp: new Date().toISOString() 
+            });
+            localStorage.setItem('forumPosts', JSON.stringify(posts));
+            document.getElementById('postCaption').value = '';
+            document.getElementById('postImage').value = '';
+            document.getElementById('imagePreview').style.display = 'none';
+            renderPosts();
+        };
+
+        if (fileInput.files && fileInput.files[0]) {
+            const file = fileInput.files[0];
+            if (file.size > 1024 * 1024) { alert('Ukuran gambar maksimal 1 MB'); return; }
+            reader.readAsDataURL(file);
+        } else {
+            posts.unshift({ 
+                caption, 
+                imageData: null, 
+                likes: 0, 
+                author: 'Siswa', 
+                timestamp: new Date().toISOString() 
+            });
+            localStorage.setItem('forumPosts', JSON.stringify(posts));
+            document.getElementById('postCaption').value = '';
+            renderPosts();
+        }
+    });
+
+    // Preview gambar
+    document.getElementById('postImage')?.addEventListener('change', function(e) {
+        const preview = document.getElementById('imagePreview');
+        if (this.files && this.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                preview.src = ev.target.result;
+                preview.style.display = 'block';
+            };
+            reader.readAsDataURL(this.files[0]);
+        } else {
+            preview.style.display = 'none';
+        }
+    });
+
+    // ======================== PROFIL (LocalStorage) ========================
+    function loadProfile() {
+        const profile = JSON.parse(localStorage.getItem('userProfile')) || { name: 'Siswa', kelas: 'X MIPA' };
+        const container = document.getElementById('profileContent');
+        if (container) {
+            container.innerHTML = `
+                <div class="profile-display">
+                    <i class="fas fa-user-graduate"></i>
+                    <h3>${profile.name}</h3>
+                    <p>📚 Kelas: ${profile.kelas}</p>
+                    <button id="editProfileBtn" class="test-btn" style="margin-top:20px;"><i class="fas fa-edit"></i> Edit Profil</button>
+                </div>
+                <div id="editProfileForm" style="display:none;" class="profile-form-container">
+                    <p>Edit Data Diri</p>
+                    <input type="text" id="editName" placeholder="Nama lengkap" value="${profile.name}">
+                    <input type="text" id="editKelas" placeholder="Kelas" value="${profile.kelas}">
+                    <button id="saveProfileBtn">Simpan Profil</button>
+                </div>
+            `;
+            const editBtn = document.getElementById('editProfileBtn');
+            const editForm = document.getElementById('editProfileForm');
+            if (editBtn) {
+                editBtn.addEventListener('click', () => {
+                    editForm.style.display = editForm.style.display === 'none' ? 'block' : 'none';
+                });
+            }
+            const saveBtn = document.getElementById('saveProfileBtn');
+            if (saveBtn) {
+                saveBtn.addEventListener('click', () => {
+                    const newName = document.getElementById('editName').value.trim();
+                    const newKelas = document.getElementById('editKelas').value.trim();
+                    if (newName && newKelas) {
+                        localStorage.setItem('userProfile', JSON.stringify({ name: newName, kelas: newKelas }));
+                        loadProfile();
+                    } else alert('Isi semua data');
+                });
+            }
+        }
+    }
+    loadProfile();
+
+    // ======================== START ========================
+    // Tampilkan beranda dan muat data forum (localStorage)
+    showSection('beranda');
+    renderPosts(); // Menampilkan postingan yang tersimpan
+</script>
+</body>
+</html>
